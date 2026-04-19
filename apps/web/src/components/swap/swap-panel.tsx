@@ -12,6 +12,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { formatUnits, type Hex, parseUnits } from "viem";
 import { useAccount, useChainId, useSwitchChain } from "wagmi";
+import { ConnectCta } from "@/components/shared/connect-cta";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useExplorerUrl } from "@/hooks/use-explorer-url";
 import { usePermit2Approval } from "@/hooks/use-permit2-approval";
@@ -395,15 +396,7 @@ export function SwapPanel({ initialTokenIn, initialTokenOut, onSwapSuccess }: Sw
 				</p>
 			)}
 
-			{!isConnected && (
-				<button
-					type="button"
-					disabled
-					className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-hair bg-bg-field px-6 py-3.5 font-semibold text-[15px] text-text-tertiary"
-				>
-					Connect wallet to swap
-				</button>
-			)}
+			{!isConnected && <ConnectCta label="Connect wallet to swap" />}
 
 			{isConnected && hasSwap && (
 				<>
