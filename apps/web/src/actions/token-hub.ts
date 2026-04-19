@@ -403,6 +403,8 @@ export interface TokenDailyStatRow {
 	holderCount: number;
 	transferCount: number;
 	transferVolume: string;
+	uniqueSenders: number;
+	uniqueReceivers: number;
 }
 
 export async function getTokenDailyStats(address: string, days = 30): Promise<TokenDailyStatRow[]> {
@@ -416,6 +418,8 @@ export async function getTokenDailyStats(address: string, days = 30): Promise<To
 				holderCount: schema.tokenDailyStats.holderCount,
 				transferCount: schema.tokenDailyStats.transferCount,
 				transferVolume: schema.tokenDailyStats.transferVolume,
+				uniqueSenders: schema.tokenDailyStats.uniqueSenders,
+				uniqueReceivers: schema.tokenDailyStats.uniqueReceivers,
 			})
 			.from(schema.tokenDailyStats)
 			.where(

@@ -15,8 +15,8 @@ import { ConcentrationWarning } from "@/components/token-hub/concentration-warni
 import { HolderDistribution } from "@/components/token-hub/holder-distribution";
 import { LaunchpadLink } from "@/components/token-hub/launchpad-link";
 import { TokenActivity } from "@/components/token-hub/token-activity";
+import { TokenMetrics } from "@/components/token-hub/token-metrics";
 import { TokenOverview } from "@/components/token-hub/token-overview";
-import { TransferVolumeChart } from "@/components/token-hub/transfer-volume-chart";
 import { WatchlistButton } from "@/components/token-hub/watchlist-button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { APP_URL } from "@/lib/constants";
@@ -94,7 +94,7 @@ export function TokenDetailClient({
 						Tokens
 					</Link>
 					<ChevronRightIcon className="size-3" />
-					<span className="text-gold">{token.symbol}</span>
+					<span className="text-[#a78bfa]">{token.symbol}</span>
 				</nav>
 
 				<div className="flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-start">
@@ -110,7 +110,7 @@ export function TokenDetailClient({
 				<ConcentrationWarning topHolderPct={token.topHolderPct} />
 				{token.isLaunchpadToken && <LaunchpadLink tokenAddress={token.address} />}
 
-				<TransferVolumeChart tokenAddress={token.address} />
+				<TokenMetrics tokenAddress={token.address} />
 
 				<Tabs defaultValue="holders">
 					<TabsList className="border-border-hair border-b bg-transparent">
