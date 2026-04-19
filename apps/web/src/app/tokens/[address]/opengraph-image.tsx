@@ -185,7 +185,7 @@ export default async function TokenOgImage({ params }: { params: Promise<{ addre
 							fontFamily: "monospace",
 						}}
 					>
-						${token.symbol}
+						{`$${token.symbol}`}
 					</div>
 				</div>
 			</div>

@@ -1,6 +1,12 @@
 "use server";
+import { timingSafeEqual } from "node:crypto";
 import { verifyMessage } from "viem";
 import { consumeNonce, createNonce, createSession, getAuthenticatedAddress } from "@/lib/session";
+
+function constantTimeEqual(a: string, b: string): boolean {
+	if (a.length !== b.length) return false;
+	return timingSafeEqual(Buffer.from(a), Buffer.from(b));
+}
 
 const MAX_TIMESTAMP_AGE = 5 * 60; // 5 minutes
 
@@ -62,7 +68,7 @@ export async function authenticateWallet(
 		// Verify and consume the server-issued nonce
 		const msgNonce = nonceLine.slice("Nonce: ".length);
 		const storedNonce = await consumeNonce();
-		if (!storedNonce || storedNonce !== msgNonce) {
+		if (!storedNonce || !constantTimeEqual(storedNonce, msgNonce)) {
 			return { ok: false, error: "Invalid or expired nonce" };
 		}
 
