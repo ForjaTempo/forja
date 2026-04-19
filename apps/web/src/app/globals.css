@@ -67,6 +67,14 @@
 	--color-pink: #f472b6;
 	--color-pink-glow: rgba(244, 114, 182, 0.45);
 
+	/* ── Cyan (swap/exchange accent) ── */
+	--color-cyan: #22d3ee;
+	--color-cyan-glow: rgba(34, 211, 238, 0.45);
+
+	/* ── Violet (tokens/discovery accent) ── */
+	--color-violet: #a78bfa;
+	--color-violet-glow: rgba(167, 139, 250, 0.45);
+
 	/* ── Status ── */
 	--color-green: #4ade80;
 	--color-red: #f87171;

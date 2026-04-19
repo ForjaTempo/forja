@@ -67,7 +67,7 @@ const stages: Stage[] = [
 		title: "Trade",
 		tagline: "Uniswap v4 routed",
 		href: "/swap",
-		color: "#60a5fa",
+		color: "#22d3ee",
 		icon: ArrowLeftRightIcon,
 	},
 	{
@@ -75,7 +75,7 @@ const stages: Stage[] = [
 		title: "Discover",
 		tagline: "Every TIP-20 indexed",
 		href: "/tokens",
-		color: "#818cf8",
+		color: "#a78bfa",
 		icon: LayersIcon,
 	},
 ];

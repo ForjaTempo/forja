@@ -22,6 +22,16 @@ export async function aggregateAnalytics() {
 
 	let totalDays = 0;
 
+	// When we "resume" forward-only from `latest`, we miss transfers that the
+	// indexer writes later with older timestamps (it catches up in block order,
+	// but block timestamps can span many days). Previously that produced frozen
+	// rows — day N would show `transferCount=6460` while day N+1 showed
+	// `transferCount=0` despite the cumulative holder count visibly still
+	// climbing. Fix: always re-aggregate the last `BACKFILL_WINDOW_DAYS` days
+	// so late-arriving transfers get folded into their actual date's row.
+	const BACKFILL_WINDOW_DAYS = 14;
+	const BACKFILL_MS = BACKFILL_WINDOW_DAYS * 86_400_000;
+
 	for (const token of tokens) {
 		// Find the latest aggregated date for this token
 		const [latest] = await db
@@ -33,8 +43,10 @@ export async function aggregateAnalytics() {
 
 		let startDate: Date;
 		if (latest) {
-			// Resume from the day after the last aggregate we wrote.
-			startDate = new Date(new Date(latest.date).getTime() + 86_400_000);
+			// Resume from `BACKFILL_WINDOW_DAYS` before the last aggregate so any
+			// back-dated transfers written since then get re-folded into their
+			// actual day. ON CONFLICT DO UPDATE makes this idempotent.
+			startDate = new Date(new Date(latest.date).getTime() - BACKFILL_MS);
 		} else {
 			// First pass for this token: start from the earliest transfer we actually
 			// indexed, not from token.createdAt. Tokens discovered via the TIP-20

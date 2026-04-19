@@ -207,18 +207,18 @@ export function TokensPageClient({
 
 	return (
 		<>
-			<CursorGlow color="rgba(129,140,248,0.06)" size={520} />
+			<CursorGlow color="rgba(167,139,250,0.06)" size={520} />
 			<PageContainer className="py-16 sm:py-20 lg:py-24">
 				<div className="space-y-10">
 					<ToolHero
 						number="/07"
 						label="Tokens · Discovery"
-						accent="indigo"
+						accent="violet"
 						title={
 							<>
 								Every TIP-20 on Tempo.
 								<br />
-								<span className="italic text-indigo">One index.</span>
+								<span className="italic text-[#a78bfa]">One index.</span>
 							</>
 						}
 						description="Search, filter, and explore every token on Tempo — FORJA-forged, launchpad, or external. Holder growth, trust signals, and live price at a glance."
