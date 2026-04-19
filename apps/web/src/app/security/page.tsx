@@ -120,10 +120,10 @@ export default function SecurityPage() {
 							<li>
 								Email{" "}
 								<a
-									href="mailto:security@forja.fun"
+									href="mailto:forjatempo@gmail.com"
 									className="text-gold underline-offset-4 hover:underline"
 								>
-									security@forja.fun
+									forjatempo@gmail.com
 								</a>
 							</li>
 							<li>Response SLA: within 72 hours of receipt.</li>

@@ -4,6 +4,7 @@ import {
 	ArrowLeftRightIcon,
 	CoinsIcon,
 	GiftIcon,
+	LayersIcon,
 	LockIcon,
 	type LucideIcon,
 	RocketIcon,
@@ -69,10 +70,18 @@ const stages: Stage[] = [
 		color: "#60a5fa",
 		icon: ArrowLeftRightIcon,
 	},
+	{
+		index: "/07",
+		title: "Discover",
+		tagline: "Every TIP-20 indexed",
+		href: "/tokens",
+		color: "#818cf8",
+		icon: LayersIcon,
+	},
 ];
 
 /**
- * A horizontal forge-flow: six connected stages from raw supply → trade.
+ * A horizontal forge-flow: seven connected stages from raw supply → discover.
  * Each stage uses a Lucide icon matched to its tool (same palette and glyph
  * as <ToolCards />), linked through a molten trail that sweeps gold → ember
  * → blue so the page reads as one continuous production line.
@@ -93,7 +102,7 @@ export function ForgePipeline() {
 						<span className="gold-text italic">to open market.</span>
 					</h2>
 					<p className="mt-5 text-[17px] text-text-secondary leading-[1.55]">
-						Six stages, one unbroken chain. Every tool hands off cleanly to the next — no
+						Seven stages, one unbroken chain. Every tool hands off cleanly to the next — no
 						reconciling spreadsheets, no re-deploying contracts, no custody.
 					</p>
 				</div>
@@ -101,7 +110,7 @@ export function ForgePipeline() {
 				<div className="relative">
 					{/* Molten trail — animated gradient sweep creates the illusion of hot metal
 					    flowing left→right through the forge line. Only renders on lg+ where
-					    the 6 stages sit in a single row. */}
+					    the 7 stages sit in a single row. */}
 					<div
 						aria-hidden
 						className="-translate-y-1/2 absolute top-[42%] right-0 left-0 hidden h-px lg:block"
@@ -123,7 +132,7 @@ export function ForgePipeline() {
 						}}
 					/>
 
-					<ol className="relative grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6 lg:gap-3">
+					<ol className="relative grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-7 lg:gap-3">
 						{stages.map((stage, i) => {
 							const Icon = stage.icon;
 							return (

@@ -38,11 +38,11 @@ const FEATURES: Feature[] = [
 export function NotConnectedHero() {
 	return (
 		<PageContainer className="py-16 sm:py-24">
-			<CursorGlow color="rgba(129,140,248,0.06)" size={520} />
+			<CursorGlow color="rgba(240,211,138,0.06)" size={520} />
 			<div className="mx-auto max-w-4xl space-y-14 text-center">
 				<motion.div initial="hidden" animate="visible" variants={fadeInUp} className="space-y-4">
-					<div className="inline-flex items-center gap-2.5 rounded-full border border-[rgba(129,140,248,0.2)] bg-[rgba(129,140,248,0.08)] py-1 pl-1 pr-3 text-[12px] text-indigo">
-						<span className="rounded-sm bg-indigo px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#0b0b1a]">
+					<div className="inline-flex items-center gap-2.5 rounded-full border border-[rgba(240,211,138,0.2)] bg-[rgba(240,211,138,0.08)] py-1 pl-1 pr-3 text-[12px] text-gold">
+						<span className="rounded-sm bg-gold px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#1a1307]">
 							/YOU
 						</span>
 						Creator dashboard

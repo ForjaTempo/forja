@@ -157,13 +157,13 @@ export function DashboardClient() {
 
 	return (
 		<PageContainer className="py-16 sm:py-20 lg:py-24">
-			<CursorGlow color="rgba(129,140,248,0.06)" size={520} />
+			<CursorGlow color="rgba(240,211,138,0.06)" size={520} />
 			<div className="space-y-10">
 				{/* Hero: eyebrow + serif headline + wallet chip */}
 				<div className="reveal flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
 					<div>
-						<div className="mb-4 inline-flex items-center gap-2.5 rounded-full border border-[rgba(129,140,248,0.2)] bg-[rgba(129,140,248,0.08)] py-1 pl-1 pr-3 text-xs text-indigo">
-							<span className="rounded-sm bg-indigo px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#0b0b1a]">
+						<div className="mb-4 inline-flex items-center gap-2.5 rounded-full border border-[rgba(240,211,138,0.2)] bg-[rgba(240,211,138,0.08)] py-1 pl-1 pr-3 text-xs text-gold">
+							<span className="rounded-sm bg-gold px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#1a1307]">
 								/YOU
 							</span>
 							Creator dashboard

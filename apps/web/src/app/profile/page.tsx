@@ -32,7 +32,7 @@ export default function ProfilePage() {
 	if (!isConnected) {
 		return (
 			<>
-				<CursorGlow color="rgba(129,140,248,0.06)" size={520} />
+				<CursorGlow color="rgba(244,114,182,0.06)" size={520} />
 				<PageContainer className="py-16 sm:py-20">
 					<div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-2xl border border-border-hair bg-bg-elevated p-10 text-center">
 						<WalletIcon className="size-10 text-text-tertiary" />
@@ -51,12 +51,12 @@ export default function ProfilePage() {
 
 	return (
 		<>
-			<CursorGlow color="rgba(129,140,248,0.06)" size={520} />
+			<CursorGlow color="rgba(244,114,182,0.06)" size={520} />
 			<PageContainer className="py-16 sm:py-20">
 				<div className="mx-auto max-w-5xl space-y-8">
 					<header className="space-y-3">
-						<div className="inline-flex items-center gap-2.5 rounded-full border border-[rgba(129,140,248,0.2)] bg-[rgba(129,140,248,0.08)] py-1 pl-1 pr-3 text-[12px] text-indigo">
-							<span className="rounded-sm bg-indigo px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#0b0b1a]">
+						<div className="inline-flex items-center gap-2.5 rounded-full border border-[rgba(244,114,182,0.2)] bg-[rgba(244,114,182,0.08)] py-1 pl-1 pr-3 text-[12px] text-[#f472b6]">
+							<span className="rounded-sm bg-[#f472b6] px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#2a0f1d]">
 								/PROFILE
 							</span>
 							Creator identity
@@ -66,7 +66,7 @@ export default function ProfilePage() {
 							style={{ fontSize: "clamp(40px, 6.5vw, 76px)" }}
 						>
 							<span className="block">Sign your work.</span>
-							<span className="gold-text block italic">Shape your page.</span>
+							<span className="block italic text-[#f472b6]">Shape your page.</span>
 						</h1>
 						<p className="max-w-xl text-[14.5px] text-text-secondary">
 							Claim your handle, banner, and links. Everything you edit here is what visitors see on
