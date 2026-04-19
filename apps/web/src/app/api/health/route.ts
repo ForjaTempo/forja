@@ -1,8 +1,14 @@
+import { timingSafeEqual } from "node:crypto";
 import { getDb, schema } from "@forja/db";
 import { sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
+
+function constantTimeEqual(a: string, b: string): boolean {
+	if (a.length !== b.length) return false;
+	return timingSafeEqual(Buffer.from(a), Buffer.from(b));
+}
 
 /**
  * Liveness probe for Dokploy / CI. Intentionally minimal: the anonymous
@@ -13,10 +19,8 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
 	const authHeader = request.headers.get("authorization") ?? "";
 	const apiKey = process.env.INDEXER_API_KEY;
-	const hasDetailAccess =
-		!!apiKey &&
-		authHeader.length === `Bearer ${apiKey}`.length &&
-		authHeader === `Bearer ${apiKey}`;
+	const expected = apiKey ? `Bearer ${apiKey}` : "";
+	const hasDetailAccess = !!apiKey && constantTimeEqual(authHeader, expected);
 
 	const start = Date.now();
 	try {
