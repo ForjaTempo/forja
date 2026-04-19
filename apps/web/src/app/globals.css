@@ -342,45 +342,18 @@ body {
 }
 
 /* RainbowKit modal — forge-editorial alignment.
-   darkTheme() in providers.tsx handles the color tokens, this block covers
-   what the theme API can't: typography, subtle spacing polish, and defensive
-   background fallbacks in case Tailwind v4's cascade shifts later. */
+   darkTheme() in providers.tsx handles every color token via the theme API.
+   This block only covers typography, which the API can't express (it allows
+   only 'system' / 'rounded' font stacks). We deliberately AVOID targeting
+   RainbowKit's hashed class names (e.g. [class*="ju367v*"]) because those
+   hashes change between patch releases and our overrides would silently
+   break — stable attribute selectors only. */
 
-/* Typography — the theme API only allows 'system'/'rounded' font stacks, so
-   we inject our Geist sans + Instrument Serif here. Headings inside the modal
-   get the serif treatment to match the rest of the site. */
 [data-rk] {
 	font-family: var(--font-sans) !important;
 }
-[data-rk] h1,
-[data-rk] [class*="ju367v97"],
-[data-rk] [class*="modalTitle"] {
+[data-rk] [role="dialog"] h1 {
 	font-family: var(--font-display) !important;
 	font-weight: 400 !important;
 	letter-spacing: -0.01em !important;
-}
-
-/* Defensive modal background — ensures the dialog card never renders
-   transparent even if --rk-colors-* CSS vars fail to inject. */
-[data-rk] [role="dialog"],
-[data-rk] [data-testid="rk-account-modal"],
-[data-rk] [data-testid="rk-chain-modal"],
-[data-rk] [data-testid="rk-connect-modal"],
-[data-rk] [class*="ju367vb6"] {
-	background: var(--rk-colors-modalBackground, #141218) !important;
-}
-[data-rk] [class*="ju367vb9"] {
-	background: var(--rk-colors-modalBorder, rgba(255, 255, 255, 0.09)) !important;
-}
-[data-rk] [class*="ju367vb3"] {
-	background: var(--rk-colors-modalBackdrop, rgba(6, 5, 9, 0.78)) !important;
-	backdrop-filter: blur(8px) !important;
-}
-
-/* Wallet list items — smoother hover transition with gold tint so the
-   interaction matches our CTA language rather than the default flat hover. */
-[data-rk] button[class*="ju367v1"] {
-	transition:
-		background-color 180ms ease,
-		border-color 180ms ease !important;
 }

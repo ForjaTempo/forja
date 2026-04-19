@@ -109,7 +109,12 @@ export const APP_DESCRIPTION =
 	"Forge tokens at the speed of payments. The non-custodial token toolkit for Tempo — create, send, lock, claim, launch, and trade. No seed phrase needed. All contracts verified on-chain.";
 export const APP_URL = "https://forja.fun";
 
-if (typeof window === "undefined") {
+// Missing-env warnings fire at module import. Useful during `next dev` and
+// when the production server starts, but noisy during `next build` in CI
+// (where env vars are intentionally unset on tool-config checks). Skip the
+// build phase so real build errors aren't buried under expected warnings.
+const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+if (typeof window === "undefined" && !isBuildPhase) {
 	const missing: string[] = [];
 	if (FORJA_TOKEN_FACTORY_ADDRESS === "0x") missing.push("NEXT_PUBLIC_FORJA_TOKEN_FACTORY");
 	if (FORJA_MULTISEND_ADDRESS === "0x") missing.push("NEXT_PUBLIC_FORJA_MULTISEND");
