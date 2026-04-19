@@ -8,7 +8,6 @@ import { getSwapHistory, type SwapRow } from "@/actions/swaps";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useExplorerUrl } from "@/hooks/use-explorer-url";
-import { TIP20_DECIMALS } from "@/lib/constants";
 import { estimateSwapUsdValue, formatUsd } from "@/lib/swap/usd-value";
 import { cn } from "@/lib/utils";
 
@@ -110,13 +109,13 @@ export function SwapsHistory() {
 							>
 								<div className="min-w-0">
 									<p className="truncate font-mono text-text-primary">
-										{formatUnits(BigInt(s.amountIn), TIP20_DECIMALS)} {TRUNCATE(s.tokenIn)}{" "}
+										{formatUnits(BigInt(s.amountIn), s.tokenInDecimals)} {TRUNCATE(s.tokenIn)}{" "}
 										<span className="text-text-tertiary">→</span>{" "}
-										{formatUnits(BigInt(s.amountOut), TIP20_DECIMALS)} {TRUNCATE(s.tokenOut)}
+										{formatUnits(BigInt(s.amountOut), s.tokenOutDecimals)} {TRUNCATE(s.tokenOut)}
 									</p>
 									<p className="mt-0.5 font-mono text-[11px] text-text-tertiary">
 										{new Date(s.createdAt).toLocaleString()} · fee{" "}
-										{formatUnits(BigInt(s.feeAmount), TIP20_DECIMALS)}
+										{formatUnits(BigInt(s.feeAmount), s.tokenInDecimals)}
 										{usd !== null && <span className="ml-2">≈ {formatUsd(usd)}</span>}
 									</p>
 								</div>

@@ -6,7 +6,6 @@ import { formatUnits } from "viem";
 import { useAccount } from "wagmi";
 import { getSwapHistory, type SwapRow } from "@/actions/swaps";
 import { useExplorerUrl } from "@/hooks/use-explorer-url";
-import { TIP20_DECIMALS } from "@/lib/constants";
 import { estimateSwapUsdValue, formatUsd } from "@/lib/swap/usd-value";
 import { cn } from "@/lib/utils";
 
@@ -90,9 +89,12 @@ export function SwapHistory({ scope = "user", limit = 10, refreshKey = 0 }: Swap
 						const key = `${s.txHash}-${s.logIndex}`;
 						const isExpanded = expandedKey === key;
 						const usd = estimateSwapUsdValue(s);
-						const amountIn = formatUnits(BigInt(s.amountIn), TIP20_DECIMALS);
-						const amountOut = formatUnits(BigInt(s.amountOut), TIP20_DECIMALS);
-						const fee = formatUnits(BigInt(s.feeAmount), TIP20_DECIMALS);
+						// Use per-row decimals snapshotted at swap time. Fee is denominated
+						// in tokenIn (router skims fee before forwarding), so format with
+						// tokenInDecimals.
+						const amountIn = formatUnits(BigInt(s.amountIn), s.tokenInDecimals);
+						const amountOut = formatUnits(BigInt(s.amountOut), s.tokenOutDecimals);
+						const fee = formatUnits(BigInt(s.feeAmount), s.tokenInDecimals);
 						return (
 							<li key={key}>
 								<button

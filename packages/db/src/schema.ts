@@ -5,6 +5,7 @@ import {
 	integer,
 	pgTable,
 	serial,
+	smallint,
 	text,
 	timestamp,
 	unique,
@@ -371,6 +372,12 @@ export const swaps = pgTable(
 		amountIn: text("amount_in").notNull(),
 		amountOut: text("amount_out").notNull(),
 		feeAmount: text("fee_amount").notNull(),
+		// Snapshots of the ERC-20 decimals at swap time. Necessary for correct
+		// display and analytics because Tempo has tokens with non-6 decimals
+		// (e.g. 18-decimal ERC-20s routable via v4 pools). Default 6 is safe for
+		// historical rows inserted before migration 0012.
+		tokenInDecimals: smallint("token_in_decimals").notNull().default(6),
+		tokenOutDecimals: smallint("token_out_decimals").notNull().default(6),
 		createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 	},
 	(table) => [
