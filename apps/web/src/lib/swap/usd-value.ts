@@ -1,5 +1,5 @@
 import { formatUnits } from "viem";
-import { TEMPO_STABLECOINS, TIP20_DECIMALS } from "../constants";
+import { TEMPO_STABLECOINS } from "../constants";
 
 /**
  * Pick the USD-denominated leg of a swap.
@@ -9,21 +9,27 @@ import { TEMPO_STABLECOINS, TIP20_DECIMALS } from "../constants";
  *   1. tokenOut if it's a stablecoin (what the user received — most honest)
  *   2. tokenIn if it's a stablecoin
  *   3. null (neither side is a known stablecoin — can't estimate)
+ *
+ * Per-row decimals (snapshotted at swap time) are used to format the raw
+ * amount correctly — assuming 6 across the board silently corrupted every
+ * swap whose stablecoin leg wasn't actually 6-decimal.
  */
 export function estimateSwapUsdValue(swap: {
 	tokenIn: string;
 	tokenOut: string;
 	amountIn: string;
 	amountOut: string;
+	tokenInDecimals: number;
+	tokenOutDecimals: number;
 }): number | null {
 	const inLower = swap.tokenIn.toLowerCase();
 	const outLower = swap.tokenOut.toLowerCase();
 
 	if (TEMPO_STABLECOINS.has(outLower)) {
-		return Number(formatUnits(BigInt(swap.amountOut), TIP20_DECIMALS));
+		return Number(formatUnits(BigInt(swap.amountOut), swap.tokenOutDecimals));
 	}
 	if (TEMPO_STABLECOINS.has(inLower)) {
-		return Number(formatUnits(BigInt(swap.amountIn), TIP20_DECIMALS));
+		return Number(formatUnits(BigInt(swap.amountIn), swap.tokenInDecimals));
 	}
 	return null;
 }

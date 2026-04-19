@@ -1,7 +1,8 @@
 "use server";
 import { getDb, schema } from "@forja/db";
-import { and, count, desc, eq, gte, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, or, sql } from "drizzle-orm";
 import { type Address, isAddress } from "viem";
+import { TEMPO_STABLECOINS } from "@/lib/constants";
 import { indexerClient } from "@/lib/indexer/client";
 import {
 	getQuoteDetailed,
@@ -18,7 +19,13 @@ export interface SwapStats {
 	totalSwaps: number;
 	swaps24h: number;
 	uniqueSwappers: number;
-	totalFeesCollected: string; // BigInt as string, fee currency varies per swap
+	/**
+	 * USD-normalized approximation, restricted to swaps where `tokenIn` is a
+	 * known Tempo stablecoin (so the fee is already in USD-like units). Swaps
+	 * where tokenIn is a volatile asset are excluded — summing their fees with
+	 * stablecoin fees would conflate incompatible units.
+	 */
+	totalFeesCollectedUsd: number;
 }
 
 /**
@@ -70,13 +77,19 @@ export async function getSwapHistory(params: {
 
 /**
  * Aggregate swap activity for the global stats strip.
- * `totalFeesCollected` sums every fee_amount as raw bigint string. Mixed-token
- * fees are NOT converted to a USD basis here — that's a UI concern.
+ *
+ * `totalFeesCollectedUsd`: only sums fees where tokenIn is a known Tempo
+ * stablecoin (USDC, USDT0, frxUSD, …). Fee is denominated in tokenIn, so for
+ * stablecoin-in swaps the fee is already USD-like and normalizing by
+ * token_in_decimals produces a real dollar figure. For volatile-in swaps we
+ * have no on-chain quote to convert to USD, so we skip them rather than
+ * display a number that would silently mix currencies.
  */
 export async function getSwapStats(): Promise<SwapStats> {
 	try {
 		const db = getDb();
 		const since24h = new Date(Date.now() - DAY_MS);
+		const stables = Array.from(TEMPO_STABLECOINS);
 
 		const [[totalResult], [recentResult], [uniqueResult], [feeResult]] = await Promise.all([
 			db.select({ value: count() }).from(schema.swaps),
@@ -86,31 +99,40 @@ export async function getSwapStats(): Promise<SwapStats> {
 				.from(schema.swaps),
 			db
 				.select({
-					value: sql<string>`COALESCE(SUM(CAST(${schema.swaps.feeAmount} AS NUMERIC)), 0)`,
+					// Sum each fee divided by 10^token_in_decimals, giving a scalar in
+					// tokenIn units. Restricted to stablecoin-in swaps so the unit is
+					// uniformly ≈USD.
+					value: sql<string>`COALESCE(SUM(CAST(${schema.swaps.feeAmount} AS NUMERIC) / POWER(10, ${schema.swaps.tokenInDecimals})), 0)::TEXT`,
 				})
-				.from(schema.swaps),
+				.from(schema.swaps)
+				.where(inArray(schema.swaps.tokenIn, stables)),
 		]);
 
 		return {
 			totalSwaps: totalResult?.value ?? 0,
 			swaps24h: recentResult?.value ?? 0,
 			uniqueSwappers: Number(uniqueResult?.value ?? 0),
-			totalFeesCollected: feeResult?.value ?? "0",
+			totalFeesCollectedUsd: Number(feeResult?.value ?? "0"),
 		};
 	} catch (err) {
 		console.error("[swaps] getSwapStats failed:", err);
-		return { totalSwaps: 0, swaps24h: 0, uniqueSwappers: 0, totalFeesCollected: "0" };
+		return { totalSwaps: 0, swaps24h: 0, uniqueSwappers: 0, totalFeesCollectedUsd: 0 };
 	}
 }
 
 /**
  * Per-token swap volume bucketed by day for chart rendering.
- * `volume` is a NUMERIC string of raw amountIn units (caller formats by decimals).
+ *
+ * Returns `volume` as a decimal number in the requested token's units (already
+ * divided by its own decimals). Previous implementation summed raw `amountIn`
+ * even when the queried token was `tokenOut` — mixing two different tokens'
+ * raw integer amounts. Now we pick the leg that actually matches the queried
+ * token and normalize by that row's snapshotted decimals.
  */
 export async function getSwapVolumeByToken(
 	tokenAddress: string,
 	days = 30,
-): Promise<Array<{ date: Date; volume: string; swapCount: number }>> {
+): Promise<Array<{ date: Date; volume: number; swapCount: number }>> {
 	if (!isAddress(tokenAddress)) return [];
 	try {
 		const db = getDb();
@@ -120,7 +142,15 @@ export async function getSwapVolumeByToken(
 		const rows = await db
 			.select({
 				date: sql<Date>`DATE_TRUNC('day', ${schema.swaps.createdAt})`,
-				volume: sql<string>`COALESCE(SUM(CAST(${schema.swaps.amountIn} AS NUMERIC)), 0)::TEXT`,
+				volume: sql<string>`COALESCE(SUM(
+					CASE
+						WHEN ${schema.swaps.tokenIn} = ${addr}
+							THEN CAST(${schema.swaps.amountIn} AS NUMERIC) / POWER(10, ${schema.swaps.tokenInDecimals})
+						WHEN ${schema.swaps.tokenOut} = ${addr}
+							THEN CAST(${schema.swaps.amountOut} AS NUMERIC) / POWER(10, ${schema.swaps.tokenOutDecimals})
+						ELSE 0
+					END
+				), 0)::TEXT`,
 				swapCount: count(),
 			})
 			.from(schema.swaps)
@@ -133,7 +163,7 @@ export async function getSwapVolumeByToken(
 			.groupBy(sql`DATE_TRUNC('day', ${schema.swaps.createdAt})`)
 			.orderBy(sql`DATE_TRUNC('day', ${schema.swaps.createdAt}) ASC`);
 
-		return rows.map((r) => ({ date: r.date, volume: r.volume, swapCount: r.swapCount }));
+		return rows.map((r) => ({ date: r.date, volume: Number(r.volume), swapCount: r.swapCount }));
 	} catch (err) {
 		console.error("[swaps] getSwapVolumeByToken failed:", err);
 		return [];
