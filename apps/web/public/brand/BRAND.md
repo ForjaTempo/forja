@@ -147,7 +147,7 @@ Variations (context-dependent):
 ## Contact
 
 - Site: [forja.fun](https://forja.fun)
-- Security: [security@forja.fun](mailto:security@forja.fun) · [forja.fun/security](https://forja.fun/security)
+- Security: [forjatempo@gmail.com](mailto:forjatempo@gmail.com) · [forja.fun/security](https://forja.fun/security)
 - GitHub: [ForjaTempo/forja](https://github.com/ForjaTempo/forja)
 
 _Brand kit v1.0 — 2026-04-19. Revise when the visual system shifts._

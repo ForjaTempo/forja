@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type Accent = "gold" | "green" | "indigo" | "ember";
+type Accent = "gold" | "green" | "indigo" | "ember" | "pink";
 
 interface ToolHeroProps {
 	number: string;
@@ -47,6 +47,11 @@ export function ToolHero({
 			pill: "bg-[rgba(255,107,61,0.08)] border-[rgba(255,107,61,0.2)] text-ember",
 			badge: "bg-ember text-[#1a0a00]",
 			text: "text-ember",
+		},
+		pink: {
+			pill: "bg-[rgba(244,114,182,0.08)] border-[rgba(244,114,182,0.2)] text-[#f472b6]",
+			badge: "bg-[#f472b6] text-[#2a0f1d]",
+			text: "text-[#f472b6]",
 		},
 	};
 	const a = accentClasses[accent];

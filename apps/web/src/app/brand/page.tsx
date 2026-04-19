@@ -247,7 +247,7 @@ export default function BrandPage() {
 				</Section>
 
 				<div className="border-border-hair border-t pt-6 font-mono text-[11px] text-text-tertiary">
-					Contact · security@forja.fun · brand-kit v1.0
+					Contact · forjatempo@gmail.com · brand-kit v1.0
 				</div>
 			</div>
 		</PageContainer>

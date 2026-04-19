@@ -1,4 +1,4 @@
-Contact: mailto:security@forja.fun
+Contact: mailto:forjatempo@gmail.com
 Expires: 2027-04-18T00:00:00.000Z
 Acknowledgments: https://forja.fun/security
 Canonical: https://forja.fun/.well-known/security.txt
