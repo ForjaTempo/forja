@@ -39,6 +39,19 @@ export async function syncTokenList(): Promise<{ synced: number }> {
 	const forjaTokens = await db.select().from(schema.tokens);
 	const forjaAddressSet = new Set(forjaTokens.map((t) => t.address.toLowerCase()));
 
+	// 2b. Pull canonical user-uploaded logos. token_identity is the durable
+	// store; token_hub_cache is just a denormalized read surface. Applying
+	// these overrides at row-build time means a full cache rebuild restores
+	// every user-uploaded logo instead of silently wiping them.
+	const identityRows = await db
+		.select({
+			address: schema.tokenIdentity.address,
+			logoUri: schema.tokenIdentity.logoUri,
+			logoSource: schema.tokenIdentity.logoSource,
+		})
+		.from(schema.tokenIdentity);
+	const identityMap = new Map(identityRows.map((r) => [r.address.toLowerCase(), r]));
+
 	// 3. Aggregate holder/transfer counts for FORJA tokens
 	const holderCounts = await db
 		.select({
@@ -93,6 +106,7 @@ export async function syncTokenList(): Promise<{ synced: number }> {
 			? forjaTokens.find((ft) => ft.address.toLowerCase() === addr)
 			: undefined;
 
+		const identity = identityMap.get(addr);
 		rows.push({
 			address: addr,
 			name: t.name,
@@ -103,7 +117,8 @@ export async function syncTokenList(): Promise<{ synced: number }> {
 			holderCount: holderMap.get(addr) ?? 0,
 			transferCount: transferMap.get(addr) ?? 0,
 			topHolderPct: topHolderPctMap.get(addr) ?? 0,
-			logoUri: t.logoURI ?? null,
+			logoUri: identity?.logoUri ?? t.logoURI ?? null,
+			logoSource: identity?.logoSource ?? (t.logoURI ? "token_list" : null),
 			isForjaCreated: isForja,
 			source: isForja ? "forja" : "token_list",
 			lastSyncedAt: now,
@@ -117,6 +132,7 @@ export async function syncTokenList(): Promise<{ synced: number }> {
 		if (seenAddresses.has(addr)) continue;
 		seenAddresses.add(addr);
 
+		const identity = identityMap.get(addr);
 		rows.push({
 			address: addr,
 			name: ft.name,
@@ -127,7 +143,8 @@ export async function syncTokenList(): Promise<{ synced: number }> {
 			holderCount: holderMap.get(addr) ?? 0,
 			transferCount: transferMap.get(addr) ?? 0,
 			topHolderPct: topHolderPctMap.get(addr) ?? 0,
-			logoUri: null,
+			logoUri: identity?.logoUri ?? null,
+			logoSource: identity?.logoSource ?? null,
 			isForjaCreated: true,
 			source: "forja",
 			lastSyncedAt: now,

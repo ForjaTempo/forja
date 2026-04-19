@@ -126,6 +126,25 @@ export const tokenHolderBalances = pgTable(
 	],
 );
 
+/**
+ * Canonical store for user-curated per-token metadata that must survive a
+ * tokenHubCache rebuild. Currently only logo_uri/logo_source — extend if we
+ * later add other durable user-intent fields (e.g. user-set display symbol,
+ * description, warning flags). Cache rebuilds read from here to restore
+ * user_upload logos.
+ */
+export const tokenIdentity = pgTable(
+	"token_identity",
+	{
+		id: serial("id").primaryKey(),
+		address: text("address").notNull().unique(),
+		logoUri: text("logo_uri"),
+		logoSource: text("logo_source"),
+		updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+	},
+	(table) => [index("token_identity_address_idx").on(table.address)],
+);
+
 export const tokenHubCache = pgTable(
 	"token_hub_cache",
 	{

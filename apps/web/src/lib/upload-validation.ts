@@ -91,3 +91,46 @@ export function checkRateLimit(wallet: string): { allowed: boolean; error?: stri
 	entry.count++;
 	return { allowed: true };
 }
+
+/**
+ * Per-wallet ownership tracking for in-flight uploads. Used by the DELETE
+ * endpoint so a user can only clean up objects they themselves uploaded
+ * (prevents a malicious auth'd user from deleting someone else's in-flight
+ * upload by guessing a UUID). Entries auto-expire after 60 minutes — after
+ * that the object is considered "landed" and deletion goes through the
+ * canonical mechanism (form save / token update).
+ */
+const OWNERSHIP_TTL_MS = 60 * 60 * 1000;
+const recentUploads = new Map<string, Map<string, number>>(); // wallet → (key → expiresAt)
+
+export function recordUploadOwnership(wallet: string, key: string): void {
+	const walletKey = wallet.toLowerCase();
+	const expiresAt = Date.now() + OWNERSHIP_TTL_MS;
+	const set = recentUploads.get(walletKey) ?? new Map<string, number>();
+	set.set(key, expiresAt);
+	recentUploads.set(walletKey, set);
+
+	// Opportunistic GC of this wallet's expired entries
+	for (const [k, exp] of set) {
+		if (exp < Date.now()) set.delete(k);
+	}
+}
+
+export function ownsRecentUpload(wallet: string, key: string): boolean {
+	const walletKey = wallet.toLowerCase();
+	const set = recentUploads.get(walletKey);
+	if (!set) return false;
+	const exp = set.get(key);
+	if (!exp) return false;
+	if (exp < Date.now()) {
+		set.delete(key);
+		return false;
+	}
+	return true;
+}
+
+export function releaseUploadOwnership(wallet: string, key: string): void {
+	const walletKey = wallet.toLowerCase();
+	const set = recentUploads.get(walletKey);
+	if (set) set.delete(key);
+}
