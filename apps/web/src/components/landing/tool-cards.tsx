@@ -109,7 +109,7 @@ const allTools: Tool[] = [
 		description:
 			"Search, filter, and inspect every token on Tempo — Forja-forged, launchpad, or external. Holders, signals, live price.",
 		stat: "Discovery hub · all sources",
-		color: "#f0d38a",
+		color: "#818cf8",
 		href: "/tokens",
 		icon: LayersIcon,
 		enabled: true,
@@ -141,13 +141,21 @@ export function ToolCards() {
 				>
 					{tools.map((tool, i) => {
 						const Icon = tool.icon;
+						// Tokens is a discovery hub, not a forge action — feature it as a
+						// full-width card after the six action tools so the grid reads as
+						// "6 tools + 1 map".
+						const isFeatured = tool.key === "tokens";
 						return (
 							<Link
 								key={tool.key}
 								href={tool.href}
 								onMouseEnter={() => setHovered(i)}
 								onMouseLeave={() => setHovered(null)}
-								className="group reveal relative flex min-h-[320px] flex-col justify-between overflow-hidden bg-bg-page px-8 py-10"
+								className={`group reveal relative flex min-h-[320px] flex-col justify-between overflow-hidden bg-bg-page px-8 py-10 ${
+									isFeatured
+										? "md:col-span-2 lg:col-span-3 lg:min-h-0 lg:flex-row lg:items-center lg:gap-10 lg:py-12"
+										: ""
+								}`}
 								style={{ transitionDelay: `${i * 0.05}s` }}
 							>
 								<div

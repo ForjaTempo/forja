@@ -69,18 +69,18 @@ export function SwapClient() {
 
 	return (
 		<>
-			<CursorGlow color="rgba(240,211,138,0.06)" size={520} />
+			<CursorGlow color="rgba(74,222,128,0.06)" size={520} />
 			<PageContainer className="py-16 sm:py-20 lg:py-24">
 				<div className="space-y-10">
 					<ToolHero
 						number="/06"
 						label="Swap · Route via v4 + native DEX"
-						accent="gold"
+						accent="green"
 						title={
 							<>
 								Trade any token.
 								<br />
-								<span className="gold-text italic">Flat 0.25%.</span>
+								<span className="italic text-green">Flat 0.25%.</span>
 							</>
 						}
 						description="Best route picked automatically between Uniswap v4 pools and Tempo's native DEX. Sign once, swap many."

@@ -63,6 +63,10 @@
 	--color-indigo-hover: #6366f1;
 	--color-indigo-dimmed: #3730a3;
 
+	/* ── Pink (personal/creative accent — launchpad + profile) ── */
+	--color-pink: #f472b6;
+	--color-pink-glow: rgba(244, 114, 182, 0.45);
+
 	/* ── Status ── */
 	--color-green: #4ade80;
 	--color-red: #f87171;
