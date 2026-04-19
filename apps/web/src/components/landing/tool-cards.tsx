@@ -97,7 +97,7 @@ const allTools: Tool[] = [
 		description:
 			"Every TIP-20 tradable via Uniswap v4 routing on Tempo. 0.25% protocol fee, transparent on-chain.",
 		stat: "Uniswap v4 · 0.25% fee",
-		color: "#60a5fa",
+		color: "#22d3ee",
 		href: "/swap",
 		icon: ArrowLeftRightIcon,
 		enabled: hasSwap,
@@ -109,7 +109,7 @@ const allTools: Tool[] = [
 		description:
 			"Search, filter, and inspect every token on Tempo — Forja-forged, launchpad, or external. Holders, signals, live price.",
 		stat: "Discovery hub · all sources",
-		color: "#818cf8",
+		color: "#a78bfa",
 		href: "/tokens",
 		icon: LayersIcon,
 		enabled: true,
