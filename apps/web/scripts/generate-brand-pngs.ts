@@ -38,7 +38,9 @@ const TARGETS: Target[] = [
 	// Social — platform-native dimensions
 	{ svg: "x-avatar.svg", out: "x-avatar.png", width: 400, height: 400 },
 	{ svg: "x-avatar.svg", out: "x-avatar-800.png", width: 800, height: 800 },
-	{ svg: "x-banner.svg", out: "x-banner.png", width: 1500, height: 500 },
+	// x-banner.png is now the AI-generated composition (see scripts/clean-banner.mjs).
+	// SVG kept under brand/ for historical reference; do not rasterize on top of the
+	// AI banner anymore.
 	{ svg: "farcaster-banner.svg", out: "farcaster-banner.png", width: 1500, height: 500 },
 	{ svg: "og-template.svg", out: "og-template.png", width: 1200, height: 630 },
 	{ svg: "palette.svg", out: "palette.png", width: 1200, height: 600 },
