@@ -1,8 +1,33 @@
 "use client";
 
 import { ImageIcon, Loader2Icon, UploadIcon, XIcon } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+
+/**
+ * Extract the MinIO object key from a /api/images/... proxy URL. Returns null
+ * if the URL doesn't match the proxy pattern (e.g. an external avatar URL).
+ */
+function keyFromUrl(url: string | null): string | null {
+	if (!url) return null;
+	const m = url.match(/^\/api\/images\/(.+)$/);
+	return m?.[1] ?? null;
+}
+
+/**
+ * Fire-and-forget best-effort deletion of an in-flight upload. Never awaits —
+ * the server tracks ownership, so a failed request just leaves an orphan that
+ * MinIO lifecycle rules can clean up later.
+ */
+function requestDelete(url: string | null) {
+	const key = keyFromUrl(url);
+	if (!key) return;
+	void fetch("/api/upload", {
+		method: "DELETE",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ key }),
+	}).catch(() => {});
+}
 
 interface ImageUploadProps {
 	type: "token" | "launch" | "avatar" | "banner";
@@ -50,7 +75,33 @@ export function ImageUpload({ type, value, onChange, ensureAuth, className }: Im
 	const [preview, setPreview] = useState<string | null>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
 
+	// Tracks URLs the user uploaded through THIS component instance that have
+	// not yet been "committed" (value prop set to the same URL by the parent
+	// form). On unmount / remove / replace, we fire a best-effort DELETE to
+	// avoid leaving orphan objects in MinIO.
+	const pendingKeyRef = useRef<string | null>(null);
+
 	const variant = VARIANT_STYLES[type];
+
+	// If the parent form commits the URL (value === the uploaded URL), the
+	// object is no longer "pending" — stop tracking it so unmount cleanup
+	// doesn't delete a referenced file.
+	useEffect(() => {
+		if (value && pendingKeyRef.current && value === `/api/images/${pendingKeyRef.current}`) {
+			pendingKeyRef.current = null;
+		}
+	}, [value]);
+
+	// Unmount cleanup: if the component is torn down while we're still holding
+	// a pending upload (form abandoned), delete the MinIO object.
+	useEffect(() => {
+		return () => {
+			if (pendingKeyRef.current) {
+				requestDelete(`/api/images/${pendingKeyRef.current}`);
+				pendingKeyRef.current = null;
+			}
+		};
+	}, []);
 
 	const handleFile = useCallback(
 		async (file: File) => {
@@ -126,6 +177,13 @@ export function ImageUpload({ type, value, onChange, ensureAuth, className }: Im
 					xhr.send(formData);
 				});
 
+				// Replacing a previous pending upload? Delete the old one first.
+				const previousKey = pendingKeyRef.current;
+				if (previousKey) {
+					requestDelete(`/api/images/${previousKey}`);
+				}
+				const newKey = keyFromUrl(url);
+				pendingKeyRef.current = newKey;
 				onChange(url);
 			} catch (err) {
 				setError(err instanceof Error ? err.message : "Upload failed");
@@ -163,11 +221,21 @@ export function ImageUpload({ type, value, onChange, ensureAuth, className }: Im
 		(e: React.MouseEvent) => {
 			e.stopPropagation();
 			if (preview) URL.revokeObjectURL(preview);
+			// Fire a best-effort server-side delete for any pending upload or
+			// proxy-URL value attached to this component. If the URL is an
+			// external avatar (not under /api/images/) requestDelete is a no-op.
+			const pendingKey = pendingKeyRef.current;
+			if (pendingKey) {
+				requestDelete(`/api/images/${pendingKey}`);
+				pendingKeyRef.current = null;
+			} else if (value) {
+				requestDelete(value);
+			}
 			setPreview(null);
 			setError(null);
 			onChange(null);
 		},
-		[preview, onChange],
+		[preview, value, onChange],
 	);
 
 	const displayUrl = value || preview;

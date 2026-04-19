@@ -41,7 +41,23 @@ export async function updateTokenLogo(
 	const auth = await requireAuth(token.creatorAddress);
 	if (!auth.ok) return auth;
 
-	// Upsert: update if exists, insert seed row if not (sync will fill stats later)
+	// Canonical write: persist the user's intent in token_identity so it
+	// survives any future tokenHubCache rebuild. Cache write below is just a
+	// denormalized read optimization.
+	await db
+		.insert(schema.tokenIdentity)
+		.values({ address: addr, logoUri: logoUrl, logoSource: "user_upload" })
+		.onConflictDoUpdate({
+			target: schema.tokenIdentity.address,
+			set: {
+				logoUri: sql`EXCLUDED.logo_uri`,
+				logoSource: sql`EXCLUDED.logo_source`,
+				updatedAt: sql`now()`,
+			},
+		});
+
+	// Hot cache mirror: update if exists, insert seed row if not (sync will
+	// fill stats later).
 	await db
 		.insert(schema.tokenHubCache)
 		.values({

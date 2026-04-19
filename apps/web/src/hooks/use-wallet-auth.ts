@@ -2,7 +2,7 @@
 
 import { useCallback, useRef } from "react";
 import { useAccount, useSignMessage } from "wagmi";
-import { authenticateWallet, getAuthChallenge } from "@/actions/auth";
+import { authenticateWallet, checkAuthStatus, getAuthChallenge } from "@/actions/auth";
 
 export function useWalletAuth() {
 	const { address } = useAccount();
@@ -13,6 +13,14 @@ export function useWalletAuth() {
 		if (!address || authenticatingRef.current) return false;
 		authenticatingRef.current = true;
 		try {
+			// Short-circuit: if the wallet already has a valid session for this
+			// address, don't re-prompt for a signature. Cookie is HMAC-signed and
+			// expires server-side, so a stale session won't be trusted.
+			const existing = await checkAuthStatus();
+			if (existing.authenticated && existing.address === address.toLowerCase()) {
+				return true;
+			}
+
 			const { nonce } = await getAuthChallenge();
 			const timestamp = Math.floor(Date.now() / 1000);
 			const message = `FORJA Auth\nAddress: ${address.toLowerCase()}\nTimestamp: ${timestamp}\nNonce: ${nonce}`;

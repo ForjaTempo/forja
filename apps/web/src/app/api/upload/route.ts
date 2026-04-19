@@ -1,8 +1,17 @@
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
-import { getPublicUrl, uploadFile } from "@/lib/s3";
+import { deleteFile, getPublicUrl, uploadFile } from "@/lib/s3";
 import { getAuthenticatedAddress } from "@/lib/session";
-import { checkRateLimit, MAX_FILE_SIZE, validateImageFile } from "@/lib/upload-validation";
+import {
+	checkRateLimit,
+	MAX_FILE_SIZE,
+	ownsRecentUpload,
+	recordUploadOwnership,
+	releaseUploadOwnership,
+	validateImageFile,
+} from "@/lib/upload-validation";
+
+const KEY_PATTERN = /^(tokens|launches|avatars|banners)\/[a-f0-9-]+\.webp$/;
 
 type ImageType = "token" | "launch" | "avatar" | "banner";
 
@@ -96,7 +105,51 @@ export async function POST(request: Request) {
 		return Response.json({ ok: false, error: "Upload failed" }, { status: 500 });
 	}
 
-	// 8. Return URL
+	// 8. Track ownership so the user can cancel/delete this upload within TTL
+	recordUploadOwnership(address, key);
+
+	// 9. Return URL
 	const url = getPublicUrl(key);
 	return Response.json({ ok: true, url });
+}
+
+/**
+ * Cancel an in-flight upload (user clicked X on the image picker before
+ * saving the enclosing form). Only the wallet that uploaded the key within
+ * the ownership TTL can delete it — once the object is referenced by a
+ * committed DB row its lifecycle is owned by that row, and deletion happens
+ * via the canonical update/delete path instead.
+ */
+export async function DELETE(request: Request) {
+	const address = await getAuthenticatedAddress();
+	if (!address) {
+		return Response.json({ ok: false, error: "auth_required" }, { status: 401 });
+	}
+
+	let key: string | undefined;
+	try {
+		const body = (await request.json()) as { key?: unknown };
+		if (typeof body?.key === "string") key = body.key;
+	} catch {
+		return Response.json({ ok: false, error: "Invalid body" }, { status: 400 });
+	}
+
+	if (!key || !KEY_PATTERN.test(key)) {
+		return Response.json({ ok: false, error: "Invalid key" }, { status: 400 });
+	}
+
+	if (!ownsRecentUpload(address, key)) {
+		// Don't leak ownership state — 404 hides whether the key exists in MinIO.
+		return Response.json({ ok: false, error: "Not found" }, { status: 404 });
+	}
+
+	try {
+		await deleteFile(key);
+		releaseUploadOwnership(address, key);
+	} catch (err) {
+		console.error("[upload] MinIO delete failed:", err);
+		return Response.json({ ok: false, error: "Delete failed" }, { status: 500 });
+	}
+
+	return Response.json({ ok: true });
 }
