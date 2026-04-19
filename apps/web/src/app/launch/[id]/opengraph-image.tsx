@@ -199,7 +199,7 @@ export default async function LaunchOgImage({ params }: { params: Promise<{ id: 
 							fontFamily: "monospace",
 						}}
 					>
-						${launch.symbol}
+						{`$${launch.symbol}`}
 					</div>
 				</div>
 			</div>
